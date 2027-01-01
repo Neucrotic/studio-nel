@@ -10,9 +10,427 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600&family=Public+Sans:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="nel.css">
+  <script src="nel-scripts/field.js" defer></script>
 </head>
 <body>
   <div class="board">
+      <!-- Field artwork defs. One margin tile + one column artwork per tier,
+           instanced into the dim and lit layers below. Grammar: 45° mitred
+           turns only (never a 90° elbow); 1px signal / 2px bus; bundles gather
+           into parallels, branches leave at T-junctions; every trace terminates
+           (ring via ~r3, kill dot ~r2, paired transition vias, 4×4 SMD pad);
+           presses hug a chip's keep-out (footprint + 18px) and die at it;
+           crossings read as layer hops — decorative, not electrically true.
+           Keep-outs: header (40,38–1120,206) · WriteLite (40,242–496,698) ·
+           social (40,884–140,1300) · Kaku (664,682–1060,1078) · TITAN
+           (664,1106–1060,1502) · funding disc r192 @ (580,1790). -->
+      <svg class="field-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+          <!-- Margin tile: quiet field for the substrate outside the column
+               (rim to column edge, any viewport width). Tile-local coords
+               0–1160 × 0–2000; horizontal bundles cross the tile edges at
+               fixed y so instances tile seamlessly; verticals and stitch rows
+               stay inside. Mobile instances the same tile, cropped to its
+               1140-tall board. -->
+          <g id="margin-tile" fill="none" stroke="currentColor" stroke-width="1">
+            <!-- bus trunks + their stitch rows -->
+            <g stroke-width="2">
+              <path d="M120 60 V1940"/>
+              <path d="M460 60 V1940"/>
+              <path d="M880 60 V1940"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="104" cy="300" r="1.5"/><circle cx="104" cy="420" r="1.5"/><circle cx="104" cy="540" r="1.5"/><circle cx="104" cy="660" r="1.5"/><circle cx="104" cy="780" r="1.5"/><circle cx="104" cy="900" r="1.5"/><circle cx="104" cy="1020" r="1.5"/><circle cx="104" cy="1140" r="1.5"/><circle cx="104" cy="1260" r="1.5"/><circle cx="104" cy="1380" r="1.5"/><circle cx="104" cy="1500" r="1.5"/><circle cx="104" cy="1620" r="1.5"/><circle cx="104" cy="1740" r="1.5"/>
+              <circle cx="476" cy="300" r="1.5"/><circle cx="476" cy="420" r="1.5"/><circle cx="476" cy="540" r="1.5"/><circle cx="476" cy="660" r="1.5"/><circle cx="476" cy="780" r="1.5"/><circle cx="476" cy="900" r="1.5"/><circle cx="476" cy="1020" r="1.5"/><circle cx="476" cy="1140" r="1.5"/><circle cx="476" cy="1260" r="1.5"/><circle cx="476" cy="1380" r="1.5"/><circle cx="476" cy="1500" r="1.5"/><circle cx="476" cy="1620" r="1.5"/><circle cx="476" cy="1740" r="1.5"/>
+              <circle cx="864" cy="300" r="1.5"/><circle cx="864" cy="420" r="1.5"/><circle cx="864" cy="540" r="1.5"/><circle cx="864" cy="660" r="1.5"/><circle cx="864" cy="780" r="1.5"/><circle cx="864" cy="900" r="1.5"/><circle cx="864" cy="1020" r="1.5"/><circle cx="864" cy="1140" r="1.5"/><circle cx="864" cy="1260" r="1.5"/><circle cx="864" cy="1380" r="1.5"/><circle cx="864" cy="1500" r="1.5"/><circle cx="864" cy="1620" r="1.5"/><circle cx="864" cy="1740" r="1.5"/>
+            </g>
+            <!-- signal verticals, mitred mid-runs -->
+            <path d="M240 200 V560 L280 600 V1360 L240 1400 V1800"/>
+            <path d="M380 240 V700 L340 740 V1300 L380 1340 V1760"/>
+            <path d="M560 160 V440 L596 476 V880 L560 916 V1560"/>
+            <path d="M1020 180 V520 L1056 556 V1200 L1020 1236 V1700"/>
+            <!-- horizontal bundles crossing both tile edges at fixed y -->
+            <g stroke-width="2">
+              <path d="M0 300 H1160"/>
+              <path d="M0 308 H1160"/>
+              <path d="M0 1100 H1160"/>
+              <path d="M0 1108 H1160"/>
+            </g>
+            <path d="M0 520 H1160"/>
+            <path d="M0 700 H1160"/>
+            <path d="M0 1320 H1160"/>
+            <path d="M0 1500 H1160"/>
+            <!-- mitred taps off the bundles, dying in dots -->
+            <path d="M300 300 L340 340 V420"/>
+            <path d="M700 1108 L660 1148 V1220"/>
+            <path d="M820 700 L860 660 V560"/>
+            <path d="M640 520 L680 560 V640"/>
+            <path d="M240 1320 L200 1360 V1440"/>
+            <path d="M440 700 L480 740 V800"/>
+            <!-- stitch rows in the gaps -->
+            <g fill="currentColor" stroke="none">
+              <circle cx="180" cy="900" r="1.5"/><circle cx="200" cy="900" r="1.5"/><circle cx="220" cy="900" r="1.5"/><circle cx="240" cy="900" r="1.5"/><circle cx="260" cy="900" r="1.5"/><circle cx="280" cy="900" r="1.5"/><circle cx="300" cy="900" r="1.5"/><circle cx="320" cy="900" r="1.5"/><circle cx="340" cy="900" r="1.5"/><circle cx="360" cy="900" r="1.5"/><circle cx="380" cy="900" r="1.5"/><circle cx="400" cy="900" r="1.5"/><circle cx="420" cy="900" r="1.5"/>
+              <circle cx="180" cy="1700" r="1.5"/><circle cx="200" cy="1700" r="1.5"/><circle cx="220" cy="1700" r="1.5"/><circle cx="240" cy="1700" r="1.5"/><circle cx="260" cy="1700" r="1.5"/><circle cx="280" cy="1700" r="1.5"/><circle cx="300" cy="1700" r="1.5"/><circle cx="320" cy="1700" r="1.5"/><circle cx="340" cy="1700" r="1.5"/><circle cx="360" cy="1700" r="1.5"/><circle cx="380" cy="1700" r="1.5"/><circle cx="400" cy="1700" r="1.5"/><circle cx="420" cy="1700" r="1.5"/>
+              <circle cx="520" cy="400" r="1.5"/><circle cx="540" cy="400" r="1.5"/><circle cx="560" cy="400" r="1.5"/><circle cx="580" cy="400" r="1.5"/><circle cx="600" cy="400" r="1.5"/><circle cx="620" cy="400" r="1.5"/><circle cx="640" cy="400" r="1.5"/><circle cx="660" cy="400" r="1.5"/><circle cx="680" cy="400" r="1.5"/><circle cx="700" cy="400" r="1.5"/><circle cx="720" cy="400" r="1.5"/><circle cx="740" cy="400" r="1.5"/><circle cx="760" cy="400" r="1.5"/><circle cx="780" cy="400" r="1.5"/><circle cx="800" cy="400" r="1.5"/><circle cx="820" cy="400" r="1.5"/><circle cx="840" cy="400" r="1.5"/><circle cx="860" cy="400" r="1.5"/>
+              <circle cx="140" cy="1600" r="1.5"/><circle cx="160" cy="1600" r="1.5"/><circle cx="180" cy="1600" r="1.5"/><circle cx="200" cy="1600" r="1.5"/><circle cx="220" cy="1600" r="1.5"/><circle cx="240" cy="1600" r="1.5"/><circle cx="260" cy="1600" r="1.5"/><circle cx="280" cy="1600" r="1.5"/><circle cx="300" cy="1600" r="1.5"/><circle cx="320" cy="1600" r="1.5"/><circle cx="340" cy="1600" r="1.5"/><circle cx="360" cy="1600" r="1.5"/><circle cx="380" cy="1600" r="1.5"/><circle cx="400" cy="1600" r="1.5"/><circle cx="420" cy="1600" r="1.5"/><circle cx="440" cy="1600" r="1.5"/>
+            </g>
+            <!-- node clusters at trunk x bundle crossings -->
+            <g fill="currentColor" stroke="none">
+              <circle cx="880" cy="700" r="2"/><circle cx="870" cy="690" r="1.5"/><circle cx="890" cy="710" r="1.5"/><circle cx="870" cy="710" r="1.5"/><circle cx="890" cy="690" r="1.5"/>
+              <circle cx="460" cy="1320" r="2"/><circle cx="450" cy="1310" r="1.5"/><circle cx="470" cy="1330" r="1.5"/><circle cx="450" cy="1330" r="1.5"/><circle cx="470" cy="1310" r="1.5"/>
+            </g>
+            <!-- SMD pads -->
+            <g fill="currentColor" stroke="none">
+              <rect x="618" y="938" width="4" height="4"/><rect x="298" y="1238" width="4" height="4"/>
+            </g>
+            <!-- terminals -->
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="120" cy="60" r="3"/><circle cx="460" cy="60" r="3"/><circle cx="880" cy="60" r="3"/>
+              <circle cx="120" cy="1940" r="3"/><circle cx="460" cy="1940" r="3"/><circle cx="880" cy="1940" r="3"/>
+              <circle cx="280" cy="600" r="3"/><circle cx="240" cy="1400" r="3"/><circle cx="340" cy="740" r="3"/><circle cx="380" cy="1340" r="3"/>
+              <circle cx="596" cy="476" r="3"/><circle cx="560" cy="916" r="3"/><circle cx="1056" cy="556" r="3"/><circle cx="1020" cy="1236" r="3"/>
+              <!-- edge vias: bundles run tile-to-tile at fixed y; these cap them
+                   where a bundle meets the column boundary, and read as transition
+                   nodes at every seam -->
+              <circle cx="0" cy="300" r="3"/><circle cx="1160" cy="300" r="3"/><circle cx="0" cy="308" r="3"/><circle cx="1160" cy="308" r="3"/><circle cx="0" cy="520" r="3"/><circle cx="1160" cy="520" r="3"/><circle cx="0" cy="700" r="3"/><circle cx="1160" cy="700" r="3"/><circle cx="0" cy="1100" r="3"/><circle cx="1160" cy="1100" r="3"/><circle cx="0" cy="1108" r="3"/><circle cx="1160" cy="1108" r="3"/><circle cx="0" cy="1320" r="3"/><circle cx="1160" cy="1320" r="3"/><circle cx="0" cy="1500" r="3"/><circle cx="1160" cy="1500" r="3"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="240" cy="200" r="2"/><circle cx="240" cy="1800" r="2"/><circle cx="380" cy="240" r="2"/><circle cx="380" cy="1760" r="2"/>
+              <circle cx="560" cy="160" r="2"/><circle cx="560" cy="1560" r="2"/><circle cx="1020" cy="180" r="2"/><circle cx="1020" cy="1700" r="2"/>
+              <circle cx="340" cy="420" r="2"/><circle cx="660" cy="1220" r="2"/><circle cx="860" cy="560" r="2"/>
+              <circle cx="680" cy="640" r="2"/><circle cx="200" cy="1440" r="2"/><circle cx="480" cy="800" r="2"/>
+            </g>
+          </g>
+
+          <!-- Desktop column artwork: dense field for the 1160×2000 column,
+               keep-outs respected, live routes crossing above it. -->
+          <g id="field-net-desktop" fill="none" stroke="currentColor" stroke-width="1">
+            <!-- top margin: stitched runs above the header keep-out -->
+            <path d="M60 20 H1100" stroke-width="2"/>
+            <g fill="currentColor" stroke="none">
+              <circle cx="80" cy="30" r="1.5"/><circle cx="100" cy="30" r="1.5"/><circle cx="120" cy="30" r="1.5"/><circle cx="140" cy="30" r="1.5"/><circle cx="160" cy="30" r="1.5"/><circle cx="180" cy="30" r="1.5"/><circle cx="200" cy="30" r="1.5"/><circle cx="220" cy="30" r="1.5"/><circle cx="240" cy="30" r="1.5"/><circle cx="260" cy="30" r="1.5"/><circle cx="280" cy="30" r="1.5"/><circle cx="300" cy="30" r="1.5"/><circle cx="320" cy="30" r="1.5"/><circle cx="340" cy="30" r="1.5"/><circle cx="360" cy="30" r="1.5"/><circle cx="380" cy="30" r="1.5"/><circle cx="400" cy="30" r="1.5"/><circle cx="420" cy="30" r="1.5"/><circle cx="440" cy="30" r="1.5"/><circle cx="460" cy="30" r="1.5"/><circle cx="480" cy="30" r="1.5"/><circle cx="500" cy="30" r="1.5"/><circle cx="520" cy="30" r="1.5"/><circle cx="540" cy="30" r="1.5"/><circle cx="560" cy="30" r="1.5"/><circle cx="580" cy="30" r="1.5"/><circle cx="600" cy="30" r="1.5"/><circle cx="620" cy="30" r="1.5"/><circle cx="640" cy="30" r="1.5"/><circle cx="660" cy="30" r="1.5"/><circle cx="680" cy="30" r="1.5"/><circle cx="700" cy="30" r="1.5"/><circle cx="720" cy="30" r="1.5"/><circle cx="740" cy="30" r="1.5"/><circle cx="760" cy="30" r="1.5"/><circle cx="780" cy="30" r="1.5"/><circle cx="800" cy="30" r="1.5"/><circle cx="820" cy="30" r="1.5"/><circle cx="840" cy="30" r="1.5"/><circle cx="860" cy="30" r="1.5"/><circle cx="880" cy="30" r="1.5"/><circle cx="900" cy="30" r="1.5"/><circle cx="920" cy="30" r="1.5"/><circle cx="940" cy="30" r="1.5"/><circle cx="960" cy="30" r="1.5"/><circle cx="980" cy="30" r="1.5"/><circle cx="1000" cy="30" r="1.5"/><circle cx="1020" cy="30" r="1.5"/><circle cx="1040" cy="30" r="1.5"/><circle cx="1060" cy="30" r="1.5"/><circle cx="1080" cy="30" r="1.5"/>
+            </g>
+            <path d="M240 20 L252 32"/>
+            <path d="M620 20 L608 32"/>
+            <path d="M940 20 L952 32"/>
+            <g fill="currentColor" stroke="none">
+              <circle cx="252" cy="32" r="2"/><circle cx="608" cy="32" r="2"/><circle cx="952" cy="32" r="2"/>
+            </g>
+
+            <!-- header↔WriteLite strip: stitched margin + short mitred runs -->
+            <g fill="currentColor" stroke="none">
+              <circle cx="60" cy="224" r="1.5"/><circle cx="80" cy="224" r="1.5"/><circle cx="100" cy="224" r="1.5"/><circle cx="240" cy="224" r="1.5"/><circle cx="260" cy="224" r="1.5"/><circle cx="280" cy="224" r="1.5"/><circle cx="300" cy="224" r="1.5"/><circle cx="320" cy="224" r="1.5"/><circle cx="340" cy="224" r="1.5"/><circle cx="360" cy="224" r="1.5"/><circle cx="380" cy="224" r="1.5"/><circle cx="400" cy="224" r="1.5"/><circle cx="420" cy="224" r="1.5"/><circle cx="440" cy="224" r="1.5"/><circle cx="460" cy="224" r="1.5"/><circle cx="480" cy="224" r="1.5"/><circle cx="500" cy="224" r="1.5"/><circle cx="520" cy="224" r="1.5"/><circle cx="540" cy="224" r="1.5"/><circle cx="560" cy="224" r="1.5"/><circle cx="580" cy="224" r="1.5"/><circle cx="600" cy="224" r="1.5"/><circle cx="620" cy="224" r="1.5"/><circle cx="640" cy="224" r="1.5"/><circle cx="660" cy="224" r="1.5"/><circle cx="680" cy="224" r="1.5"/><circle cx="700" cy="224" r="1.5"/><circle cx="720" cy="224" r="1.5"/><circle cx="740" cy="224" r="1.5"/><circle cx="760" cy="224" r="1.5"/><circle cx="780" cy="224" r="1.5"/><circle cx="800" cy="224" r="1.5"/><circle cx="820" cy="224" r="1.5"/><circle cx="840" cy="224" r="1.5"/><circle cx="860" cy="224" r="1.5"/><circle cx="940" cy="224" r="1.5"/><circle cx="960" cy="224" r="1.5"/><circle cx="980" cy="224" r="1.5"/><circle cx="1000" cy="224" r="1.5"/><circle cx="1020" cy="224" r="1.5"/><circle cx="1040" cy="224" r="1.5"/><circle cx="1060" cy="224" r="1.5"/><circle cx="1080" cy="224" r="1.5"/><circle cx="1100" cy="224" r="1.5"/>
+            </g>
+            <path d="M60 212 H140"/>
+            <path d="M140 212 L152 224 H240"/>
+            <path d="M960 212 H1040 L1052 224 H1100"/>
+            <g fill="currentColor" stroke="none">
+              <circle cx="60" cy="212" r="2"/><circle cx="1100" cy="224" r="2"/>
+            </g>
+
+            <!-- west margin strip: trunk + stitches + taps -->
+            <path d="M20 240 V1560" stroke-width="2"/>
+            <g fill="currentColor" stroke="none">
+              <circle cx="32" cy="300" r="1.5"/><circle cx="32" cy="420" r="1.5"/><circle cx="32" cy="540" r="1.5"/><circle cx="32" cy="660" r="1.5"/><circle cx="32" cy="780" r="1.5"/><circle cx="32" cy="900" r="1.5"/><circle cx="32" cy="1020" r="1.5"/><circle cx="32" cy="1140" r="1.5"/><circle cx="32" cy="1260" r="1.5"/><circle cx="32" cy="1380" r="1.5"/><circle cx="32" cy="1500" r="1.5"/>
+            </g>
+            <path d="M20 480 H40"/>
+            <path d="M20 760 H40"/>
+            <path d="M20 1240 H40"/>
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="20" cy="240" r="3"/><circle cx="20" cy="1560" r="3"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="40" cy="480" r="2"/><circle cx="40" cy="760" r="2"/><circle cx="40" cy="1240" r="2"/>
+            </g>
+
+            <!-- WriteLite↔Kaku corridor: the spine, bus pair + mitred signal -->
+            <g stroke-width="2">
+              <path d="M520 250 V1560"/>
+              <path d="M548 250 V1560"/>
+            </g>
+            <path d="M534 268 V620 L560 646 V1240 L534 1266 V1540"/>
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="520" cy="250" r="3"/><circle cx="548" cy="250" r="3"/><circle cx="520" cy="1560" r="3"/><circle cx="548" cy="1560" r="3"/>
+              <circle cx="560" cy="646" r="3"/><circle cx="534" cy="1266" r="3"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="534" cy="268" r="2"/><circle cx="534" cy="1540" r="2"/>
+            </g>
+            <!-- corridor T-junction taps, east and west -->
+            <path d="M520 340 H496"/>
+            <path d="M520 480 H496"/>
+            <path d="M520 620 H496"/>
+            <path d="M548 400 H600 L624 424 V560"/>
+            <path d="M548 900 H600 L624 924 V1040"/>
+            <path d="M520 760 H480 L456 784 V860"/>
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="624" cy="560" r="3"/><circle cx="456" cy="860" r="3"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="496" cy="340" r="2"/><circle cx="496" cy="480" r="2"/><circle cx="496" cy="620" r="2"/>
+            </g>
+            <!-- corridor node cluster -->
+            <g fill="currentColor" stroke="none">
+              <circle cx="534" cy="700" r="2"/><circle cx="542" cy="708" r="2"/><circle cx="526" cy="716" r="2"/><circle cx="534" cy="724" r="1.5"/><circle cx="542" cy="732" r="1.5"/>
+            </g>
+
+            <!-- NE void (right of WriteLite, above Kaku): the densest patch -->
+            <path d="M700 250 V380 L740 420 V560 L700 600 V660"/>
+            <path d="M820 260 V320 L860 360 V520 L820 560 V650"/>
+            <path d="M940 280 H1040 L1060 300 V440 L1020 480 V600 H940 L920 620 V660"/>
+            <path d="M560 300 H640 L660 320 H780"/>
+            <path d="M560 420 H700 L720 440 H860"/>
+            <path d="M560 560 H640 L660 580 H740"/>
+            <path d="M660 250 V300" stroke-width="2"/>
+            <path d="M1000 250 V280" stroke-width="2"/>
+            <path d="M760 340 H820"/>
+            <path d="M880 380 H940 L960 400 V460"/>
+            <path d="M700 480 H760 L780 500 V560"/>
+            <path d="M980 520 H1040"/>
+            <path d="M660 460 H680 L700 480"/>
+            <!-- paired bus pressing Kaku's top keep-out line -->
+            <g stroke-width="2">
+              <path d="M700 676 H1000"/>
+            </g>
+            <path d="M760 668 H980"/>
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="700" cy="250" r="3"/><circle cx="820" cy="260" r="3"/><circle cx="940" cy="280" r="3"/><circle cx="700" cy="660" r="3"/><circle cx="820" cy="650" r="3"/><circle cx="920" cy="660" r="3"/><circle cx="660" cy="320" r="3"/><circle cx="1060" cy="300" r="3"/><circle cx="1020" cy="480" r="3"/><circle cx="740" cy="420" r="3"/><circle cx="860" cy="360" r="3"/><circle cx="700" cy="676" r="3"/><circle cx="1000" cy="676" r="3"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="680" cy="260" r="2"/><circle cx="880" cy="600" r="2"/><circle cx="1000" cy="340" r="2"/><circle cx="780" cy="340" r="2"/><circle cx="960" cy="460" r="2"/><circle cx="780" cy="560" r="2"/><circle cx="1040" cy="520" r="2"/><circle cx="700" cy="480" r="2"/><circle cx="980" cy="520" r="2"/><circle cx="680" cy="460" r="2"/><circle cx="1000" cy="668" r="2"/><circle cx="980" cy="676" r="2"/><circle cx="760" cy="676" r="2"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <rect x="758" y="498" width="4" height="4"/><rect x="898" y="298" width="4" height="4"/><rect x="978" y="538" width="4" height="4"/><rect x="840" y="440" width="4" height="4"/><rect x="720" y="580" width="4" height="4"/>
+            </g>
+
+            <!-- east margin: trunk + jogged signal + presses on Kaku/TITAN east -->
+            <path d="M1096 240 V1540" stroke-width="2"/>
+            <path d="M1120 260 V680 L1136 696 V1360 L1120 1376 V1520"/>
+            <path d="M1096 400 H1120"/>
+            <path d="M1096 1450 H1120"/>
+            <path d="M1096 760 H1060"/>
+            <path d="M1096 980 H1060"/>
+            <path d="M1096 1200 H1060"/>
+            <path d="M1096 1420 H1060"/>
+            <g fill="currentColor" stroke="none">
+              <circle cx="1108" cy="300" r="1.5"/><circle cx="1108" cy="420" r="1.5"/><circle cx="1108" cy="540" r="1.5"/><circle cx="1108" cy="660" r="1.5"/><circle cx="1108" cy="780" r="1.5"/><circle cx="1108" cy="900" r="1.5"/><circle cx="1108" cy="1020" r="1.5"/><circle cx="1108" cy="1140" r="1.5"/><circle cx="1108" cy="1260" r="1.5"/><circle cx="1108" cy="1380" r="1.5"/><circle cx="1108" cy="1500" r="1.5"/>
+            </g>
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="1096" cy="240" r="3"/><circle cx="1096" cy="1540" r="3"/><circle cx="1120" cy="260" r="3"/><circle cx="1120" cy="1520" r="3"/><circle cx="1136" cy="696" r="3"/><circle cx="1120" cy="1376" r="3"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="1120" cy="400" r="2"/><circle cx="1120" cy="1450" r="2"/><circle cx="1060" cy="760" r="2"/><circle cx="1060" cy="980" r="2"/><circle cx="1060" cy="1200" r="2"/><circle cx="1060" cy="1420" r="2"/>
+            </g>
+
+            <!-- west-centre void (between social and Kaku/TITAN): spine + branches -->
+            <path d="M300 720 V1560" stroke-width="2"/>
+            <path d="M300 800 H180"/>
+            <path d="M300 950 H420 L444 974 V1120"/>
+            <path d="M300 1150 H200 L176 1174 V1260"/>
+            <path d="M300 1350 H400 L424 1374 V1500"/>
+            <path d="M300 1480 H220 L200 1500 V1560"/>
+            <path d="M520 880 H304"/>
+            <path d="M160 900 V1280"/>
+            <path d="M160 980 H220 L240 1000 V1080"/>
+            <path d="M160 1320 H240 L264 1344 V1440"/>
+            <path d="M300 1040 H360 L380 1060 V1160"/>
+            <path d="M240 760 H300"/>
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="300" cy="720" r="3"/><circle cx="300" cy="1560" r="3"/><circle cx="180" cy="800" r="3"/><circle cx="444" cy="974" r="3"/><circle cx="176" cy="1260" r="3"/><circle cx="424" cy="1374" r="3"/><circle cx="200" cy="1560" r="3"/><circle cx="240" cy="1000" r="3"/><circle cx="264" cy="1344" r="3"/><circle cx="380" cy="1060" r="3"/><circle cx="160" cy="900" r="3"/><circle cx="240" cy="760" r="3"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="300" cy="1040" r="2"/><circle cx="380" cy="1160" r="2"/><circle cx="160" cy="1280" r="2"/><circle cx="264" cy="1440" r="2"/><circle cx="200" cy="760" r="2"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <rect x="238" y="1048" width="4" height="4"/><rect x="358" y="1248" width="4" height="4"/><rect x="198" y="1448" width="4" height="4"/><rect x="330" y="880" width="4" height="4"/><rect x="420" y="1200" width="4" height="4"/>
+            </g>
+            <!-- Kaku↔TITAN gap: stitched crossing -->
+            <path d="M664 1092 H1060"/>
+            <g fill="currentColor" stroke="none">
+              <circle cx="680" cy="1092" r="1.5"/><circle cx="700" cy="1092" r="1.5"/><circle cx="720" cy="1092" r="1.5"/><circle cx="740" cy="1092" r="1.5"/><circle cx="760" cy="1092" r="1.5"/><circle cx="780" cy="1092" r="1.5"/><circle cx="800" cy="1092" r="1.5"/><circle cx="820" cy="1092" r="1.5"/><circle cx="840" cy="1092" r="1.5"/><circle cx="860" cy="1092" r="1.5"/><circle cx="880" cy="1092" r="1.5"/><circle cx="900" cy="1092" r="1.5"/><circle cx="920" cy="1092" r="1.5"/><circle cx="940" cy="1092" r="1.5"/><circle cx="960" cy="1092" r="1.5"/><circle cx="980" cy="1092" r="1.5"/><circle cx="1000" cy="1092" r="1.5"/><circle cx="1020" cy="1092" r="1.5"/><circle cx="1040" cy="1092" r="1.5"/>
+            </g>
+            <path d="M760 1078 V1092"/>
+            <path d="M960 1106 V1092"/>
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="760" cy="1078" r="3"/><circle cx="960" cy="1106" r="3"/>
+            </g>
+
+            <!-- south voids (below TITAN, flanking the funding necks);
+                 stay clear of the r192 funding exclusion -->
+            <path d="M700 1520 V1620 L736 1656"/>
+            <path d="M820 1540 V1700 L852 1732"/>
+            <path d="M940 1560 H1040 L1060 1580 V1700 L1024 1736 V1840"/>
+            <path d="M1096 1600 V1760" stroke-width="2"/>
+            <path d="M460 1540 V1632"/>
+            <path d="M300 1600 H416 L436 1620 V1650"/>
+            <path d="M200 1620 V1760 L240 1800 V1900"/>
+            <path d="M160 1560 V1700"/>
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="700" cy="1520" r="3"/><circle cx="820" cy="1540" r="3"/><circle cx="940" cy="1560" r="3"/><circle cx="300" cy="1600" r="3"/><circle cx="200" cy="1620" r="3"/><circle cx="1096" cy="1600" r="3"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="736" cy="1656" r="2"/><circle cx="852" cy="1732" r="2"/><circle cx="1024" cy="1840" r="2"/><circle cx="460" cy="1632" r="2"/><circle cx="436" cy="1650" r="2"/><circle cx="240" cy="1900" r="2"/><circle cx="160" cy="1700" r="2"/><circle cx="1096" cy="1760" r="2"/><circle cx="340" cy="1680" r="1.5"/><circle cx="360" cy="1680" r="1.5"/><circle cx="380" cy="1680" r="1.5"/><circle cx="400" cy="1680" r="1.5"/><circle cx="900" cy="1620" r="1.5"/><circle cx="920" cy="1620" r="1.5"/><circle cx="940" cy="1620" r="1.5"/><circle cx="960" cy="1620" r="1.5"/><circle cx="980" cy="1620" r="1.5"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <rect x="90" y="1900" width="4" height="4"/><rect x="1020" y="1620" width="4" height="4"/><rect x="960" y="1740" width="4" height="4"/><rect x="280" y="1760" width="4" height="4"/><rect x="880" y="1700" width="4" height="4"/>
+            </g>
+
+            <!-- funding approaches: fans dying just short of the r192 exclusion -->
+            <path d="M520 1560 V1584 L536 1600"/>
+            <path d="M548 1520 V1576 L562 1590"/>
+            <path d="M600 1540 V1584 L616 1600"/>
+            <path d="M640 1560 V1584 L624 1600"/>
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="520" cy="1560" r="3"/><circle cx="640" cy="1560" r="3"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="536" cy="1600" r="2"/><circle cx="562" cy="1590" r="2"/><circle cx="616" cy="1600" r="2"/><circle cx="624" cy="1600" r="2"/>
+            </g>
+            <!-- east fan + SW/SE corners -->
+            <path d="M760 1620 L728 1652"/>
+            <path d="M800 1680 L764 1716"/>
+            <path d="M80 1600 V1760 L120 1800 V1940"/>
+            <path d="M880 1900 H1080" stroke-width="2"/>
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="80" cy="1600" r="3"/><circle cx="120" cy="1940" r="3"/><circle cx="880" cy="1900" r="3"/><circle cx="1080" cy="1900" r="3"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="728" cy="1652" r="2"/><circle cx="764" cy="1716" r="2"/>
+            </g>
+            <!-- bottom stitched margin: two runs flanking the funding device,
+                 all clear of the exclusion -->
+            <path d="M120 1960 H480"/>
+            <path d="M680 1960 H1040"/>
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="120" cy="1960" r="3"/><circle cx="480" cy="1960" r="3"/><circle cx="680" cy="1960" r="3"/><circle cx="1040" cy="1960" r="3"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="320" cy="1972" r="1.5"/><circle cx="340" cy="1972" r="1.5"/><circle cx="360" cy="1972" r="1.5"/><circle cx="380" cy="1972" r="1.5"/><circle cx="400" cy="1972" r="1.5"/><circle cx="420" cy="1972" r="1.5"/><circle cx="440" cy="1972" r="1.5"/><circle cx="460" cy="1972" r="1.5"/><circle cx="480" cy="1972" r="1.5"/>
+              <circle cx="680" cy="1972" r="1.5"/><circle cx="700" cy="1972" r="1.5"/><circle cx="720" cy="1972" r="1.5"/><circle cx="740" cy="1972" r="1.5"/><circle cx="760" cy="1972" r="1.5"/><circle cx="780" cy="1972" r="1.5"/><circle cx="800" cy="1972" r="1.5"/><circle cx="820" cy="1972" r="1.5"/><circle cx="840" cy="1972" r="1.5"/>
+            </g>
+          </g>
+
+          <!-- Mobile column artwork: 360×1140 rearranged composition.
+               Keep-outs: header (0,6–346,121) · WriteLite (36,109–324,397) ·
+               Kaku (85,385–337,637) · TITAN (85,639–337,891) · social
+               (23,506–97,770) · funding r123 @ (180,1001). -->
+          <g id="field-net-mobile" fill="none" stroke="currentColor" stroke-width="1">
+            <!-- top stitched margin above the header keep-out -->
+            <g fill="currentColor" stroke="none">
+              <circle cx="20" cy="4" r="1.5"/><circle cx="40" cy="4" r="1.5"/><circle cx="60" cy="4" r="1.5"/><circle cx="80" cy="4" r="1.5"/><circle cx="100" cy="4" r="1.5"/><circle cx="120" cy="4" r="1.5"/><circle cx="140" cy="4" r="1.5"/><circle cx="160" cy="4" r="1.5"/><circle cx="180" cy="4" r="1.5"/><circle cx="200" cy="4" r="1.5"/><circle cx="220" cy="4" r="1.5"/><circle cx="240" cy="4" r="1.5"/><circle cx="260" cy="4" r="1.5"/><circle cx="280" cy="4" r="1.5"/><circle cx="300" cy="4" r="1.5"/><circle cx="320" cy="4" r="1.5"/><circle cx="340" cy="4" r="1.5"/>
+            </g>
+
+            <!-- west margin: trunk + mitred signal + stitches (live route runs
+                 parallel at x=30 — crossings read as layer hops) -->
+            <path d="M14 130 V500" stroke-width="2"/>
+            <path d="M14 200 L30 216"/>
+            <path d="M14 340 L30 324"/>
+            <path d="M20 150 V440 L26 446 V500"/>
+            <g fill="currentColor" stroke="none">
+              <circle cx="8" cy="200" r="1.5"/><circle cx="8" cy="260" r="1.5"/><circle cx="8" cy="320" r="1.5"/><circle cx="8" cy="380" r="1.5"/><circle cx="8" cy="440" r="1.5"/>
+            </g>
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="14" cy="130" r="3"/><circle cx="14" cy="500" r="3"/><circle cx="26" cy="500" r="3"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="30" cy="216" r="2"/><circle cx="30" cy="324" r="2"/><circle cx="20" cy="150" r="2"/>
+            </g>
+
+            <!-- east margin: trunk + taps + stitches -->
+            <path d="M346 130 V500" stroke-width="2"/>
+            <path d="M346 220 H330"/>
+            <path d="M346 380 H330"/>
+            <path d="M340 160 V440 L348 448 V520"/>
+            <g fill="currentColor" stroke="none">
+              <circle cx="352" cy="200" r="1.5"/><circle cx="352" cy="260" r="1.5"/><circle cx="352" cy="320" r="1.5"/><circle cx="352" cy="380" r="1.5"/><circle cx="352" cy="440" r="1.5"/>
+            </g>
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="346" cy="130" r="3"/><circle cx="346" cy="500" r="3"/><circle cx="348" cy="520" r="3"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="330" cy="220" r="2"/><circle cx="330" cy="380" r="2"/><circle cx="340" cy="160" r="2"/>
+            </g>
+
+            <!-- Kaku↔TITAN gap: stitched crossing -->
+            <path d="M97 638 H337"/>
+            <g fill="currentColor" stroke="none">
+              <circle cx="100" cy="638" r="1.5"/><circle cx="120" cy="638" r="1.5"/><circle cx="140" cy="638" r="1.5"/><circle cx="160" cy="638" r="1.5"/><circle cx="180" cy="638" r="1.5"/><circle cx="200" cy="638" r="1.5"/><circle cx="220" cy="638" r="1.5"/><circle cx="240" cy="638" r="1.5"/><circle cx="260" cy="638" r="1.5"/><circle cx="280" cy="638" r="1.5"/><circle cx="300" cy="638" r="1.5"/><circle cx="320" cy="638" r="1.5"/>
+            </g>
+            <path d="M150 637 V638"/>
+            <path d="M270 639 V638"/>
+
+            <!-- bottom region: flank runs + bottom bus, all clear of the
+                 r123 funding exclusion (the necks live at x=120 and x=240) -->
+            <path d="M36 900 V1100"/>
+            <path d="M48 950 V1050"/>
+            <path d="M312 950 V1050"/>
+            <path d="M324 900 V1100"/>
+            <path d="M140 1132 H220" stroke-width="2"/>
+            <g stroke-width="1.2" fill="currentColor">
+              <circle cx="36" cy="900" r="3"/><circle cx="36" cy="1100" r="3"/>
+              <circle cx="324" cy="900" r="3"/><circle cx="324" cy="1100" r="3"/>
+              <circle cx="140" cy="1132" r="3"/><circle cx="220" cy="1132" r="3"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <circle cx="48" cy="950" r="2"/><circle cx="48" cy="1050" r="2"/>
+              <circle cx="312" cy="950" r="2"/><circle cx="312" cy="1050" r="2"/>
+            </g>
+            <g fill="currentColor" stroke="none">
+              <rect x="30" y="1060" width="4" height="4"/><rect x="326" y="1060" width="4" height="4"/>
+            </g>
+            <!-- bottom stitched margin, flanking the bottom bus -->
+            <g fill="currentColor" stroke="none">
+              <circle cx="40" cy="1132" r="1.5"/><circle cx="60" cy="1132" r="1.5"/><circle cx="80" cy="1132" r="1.5"/><circle cx="100" cy="1132" r="1.5"/><circle cx="120" cy="1132" r="1.5"/>
+              <circle cx="240" cy="1132" r="1.5"/><circle cx="260" cy="1132" r="1.5"/><circle cx="280" cy="1132" r="1.5"/><circle cx="300" cy="1132" r="1.5"/><circle cx="320" cy="1132" r="1.5"/>
+            </g>
+          </g>
+        </defs>
+      </svg>
+
+      <!-- Field: resting (dim) and lit copies of the desktop artwork. Lit copy
+           is revealed only inside the pointer mask (nel.css). Field paints
+           beneath the live routes and chip faces. Margin instances tile the
+           substrate out to the rim at any viewport width. -->
+      <svg class="field field--dim" viewBox="0 0 1160 2000" aria-hidden="true" focusable="false">
+        <g style="color: var(--field-dim)">
+          <use href="#margin-tile" x="-1160"/>
+          <use href="#margin-tile" x="-2320"/>
+          <use href="#margin-tile" x="1160"/>
+          <use href="#margin-tile" x="2320"/>
+          <use href="#field-net-desktop"/>
+        </g>
+      </svg>
+      <svg class="field field--lit" viewBox="0 0 1160 2000" aria-hidden="true" focusable="false">
+        <g style="color: var(--field-lit)">
+          <use href="#margin-tile" x="-1160"/>
+          <use href="#margin-tile" x="-2320"/>
+          <use href="#margin-tile" x="1160"/>
+          <use href="#margin-tile" x="2320"/>
+          <use href="#field-net-desktop"/>
+        </g>
+      </svg>
+
+      <!-- Mobile field: same mechanism, dedicated artwork for the rearranged
+           composition. Hidden above the breakpoint, shown at ≤1159px. -->
+      <svg class="field field--dim field--mobile" viewBox="0 0 360 1140" aria-hidden="true" focusable="false">
+        <g style="color: var(--field-dim)">
+          <use href="#margin-tile" x="-1160"/>
+          <use href="#margin-tile" x="-2320"/>
+          <use href="#margin-tile" x="360"/>
+          <use href="#margin-tile" x="1520"/>
+          <use href="#field-net-mobile"/>
+        </g>
+      </svg>
+      <svg class="field field--lit field--mobile" viewBox="0 0 360 1140" aria-hidden="true" focusable="false">
+        <g style="color: var(--field-lit)">
+          <use href="#margin-tile" x="-1160"/>
+          <use href="#margin-tile" x="-2320"/>
+          <use href="#margin-tile" x="360"/>
+          <use href="#margin-tile" x="1520"/>
+          <use href="#field-net-mobile"/>
+        </g>
+      </svg>
+
       <!-- Decorative circuitry, drawn once by hand. Routes sit under the chip faces. -->
       <svg class="board__circuits" viewBox="0 0 1160 2000" width="1160" height="2000" aria-hidden="true" focusable="false">
         <g class="pin-collars">
