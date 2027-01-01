@@ -451,8 +451,7 @@ body {
   outline-offset: 3px;
 }
 
-/* Icons are inline SVGs in nel.html; fill="currentColor" picks up the link colour.
-   Do not reintroduce url() masks. */
+/* Icons are inline SVGs in nel.html; fill="currentColor" picks up the link colour. */
 .social__icon {
   display: block;
   width: 32px;  /* exact per plan */
