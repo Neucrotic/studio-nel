@@ -2,15 +2,15 @@
    Studio NEL — nel.css (chip board stub)
 
    The whole page is one big static chip: board frame, product chips and the
-   funding device. No hover on anything but the social
-   icons. The board fills the window — the page itself is the chip; a fixed
+   funding device. Hover lives on the social icons and the product
+   CTAs — nothing else on the board reacts. The board fills the window — the page itself is the chip; a fixed
    1160px content column keeps the interior geometry stable (phones scroll sideways).
-   Layout numbers live in .pi/plans/nel-chip-layout.plan.md.
    =========================================================================== */
 
 :root {
   --font-display: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Product accents */
   --studio-blue: #139fe8;
@@ -20,7 +20,7 @@
 
   /* Board blues */
   --background-blue: #16181f;  /* page void behind the board */
-  --chip-blue: #1f222c;        /* substrate + every chip face */
+  --chip-blue: #1f222c;        /* chip faces — raised surface, one step above the void */
 
   /* Greys, named by job */
   --ink-grey: #e6e8ef;         /* silkscreen names, icon hover */
@@ -56,7 +56,7 @@ body {
   position: relative;
   width: 100%;
   min-width: 1160px;  /* narrower viewports scroll sideways rather than crush the column */
-  background: var(--chip-blue);
+  background: var(--background-blue);  /* = live site's page bg (--granite-950), so chips read raised against it */
 }
 
 /* Content column — carries every chip coordinate, so the interior geometry is
@@ -95,62 +95,64 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  height: 12px;
+  height: 20px;  /* holds rim + 16px ticks */
   background:
     linear-gradient(var(--board-rim), var(--board-rim)) left top / 100% 1.5px no-repeat,
     repeating-linear-gradient(90deg, var(--board-tick) 0 2px, transparent 2px 22px)
-      left 1.5px top / 100% 8px no-repeat;
+      left 1.5px top / 100% 16px no-repeat;
 }
 
 .board__edge--left {
   left: 0;
   top: 0;
   bottom: 0;
-  width: 12px;
+  width: 20px;  /* holds rim + 16px ticks */
   background:
     linear-gradient(var(--board-rim), var(--board-rim)) left top / 1.5px 100% no-repeat,
     repeating-linear-gradient(180deg, var(--board-tick) 0 2px, transparent 2px 22px)
-      left 1.5px top / 8px 100% no-repeat;
+      left 1.5px top / 16px 100% no-repeat;
 }
 
 .board__edge--right {
   right: 0;
   top: 0;
   bottom: 0;
-  width: 12px;
+  width: 20px;  /* holds rim + 16px ticks */
   background:
     linear-gradient(var(--board-rim), var(--board-rim)) right top / 1.5px 100% no-repeat,
     repeating-linear-gradient(180deg, var(--board-tick) 0 2px, transparent 2px 22px)
-      right 1.5px top / 8px 100% no-repeat;
+      right 1.5px top / 16px 100% no-repeat;
 }
 
 .board__edge--bottom {
   bottom: 0;
   left: 0;
   right: 0;
-  height: 12px;
+  height: 20px;  /* holds rim + 16px ticks */
 }
 
 .board__edge--bottom {
   background:
     linear-gradient(var(--board-rim), var(--board-rim)) left bottom / 100% 1.5px no-repeat,
     repeating-linear-gradient(90deg, var(--board-tick) 0 2px, transparent 2px 22px)
-      left 0 bottom 1.5px / 100% 8px no-repeat;
+      left 0 bottom 1.5px / 100% 16px no-repeat;
 }
 
-/* Corner mount holes — the board's corner notches */
+/* Corner mount holes — the board's corner notches.
+   Inset 30px: the hole's outer ring (r 6.5) starts clear of the doubled
+   tick tips (rim 1.5 + 16 = 17.5) with a hairline to spare. */
 .board__corners {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle 6px at 14px 14px,
+    radial-gradient(circle 6px at 30px 30px,
       var(--background-blue) 0 5px, var(--dead-grey) 5px 6.5px, transparent 7px),
-    radial-gradient(circle 6px at calc(100% - 14px) 14px,
+    radial-gradient(circle 6px at calc(100% - 30px) 30px,
       var(--background-blue) 0 5px, var(--dead-grey) 5px 6.5px, transparent 7px),
-    radial-gradient(circle 6px at 14px calc(100% - 14px),
+    radial-gradient(circle 6px at 30px calc(100% - 30px),
       var(--background-blue) 0 5px, var(--dead-grey) 5px 6.5px, transparent 7px),
-    radial-gradient(circle 6px at calc(100% - 14px) calc(100% - 14px),
+    radial-gradient(circle 6px at calc(100% - 30px) calc(100% - 30px),
       var(--background-blue) 0 5px, var(--dead-grey) 5px 6.5px, transparent 7px);
 }
 
@@ -160,30 +162,22 @@ body {
 
 .trace {
   fill: none;
+  stroke: var(--studio-blue);  /* single trace type — routes carry no product colour */
   stroke-width: 2;
   shape-rendering: crispEdges;
 }
-.trace--blue {
-  stroke: var(--studio-blue);
-}
-.trace--kaku {
-  stroke: var(--kaku-blue);
-}
-.trace--stub {
-  stroke: var(--dead-grey);
-  stroke-width: 1.5;
-}
-.pad {
-  fill: var(--dead-grey);
-}
-.via {
-  fill: var(--muted-grey);
-}
+
+/* Trace-exit collars: where a live route meets a rim, the rim-side end widens
+   8→4→route width so the route reads as leaving a soldered pin end.
+   Depths stop at 6+6px so a collar never pokes past the nearest elbow. */
+.stub-s8 { stroke-width: 8; }
+.stub-s4 { stroke-width: 4; }
 
 /* ---------------------------------------------------------------------------
    Chips — one idiom for header, products and social strip. Sharp corners,
-   accent rim, pin ticks, neutral silkscreen name. NO hover, NO transition,
-   NO cursor feedback on product chips or the funding device — they are inert.
+   accent rim, pin ticks, neutral silkscreen name. Reaction lives only on the
+   social links and the product CTAs; chip bodies and the funding device stay
+   inert.
    --------------------------------------------------------------------------- */
 
 .chip {
@@ -194,21 +188,19 @@ body {
   box-shadow: inset 0 0 0 1px var(--hairline);
 }
 
-/* Pin ticks along all four edges, tinted with the chip's own accent */
-.chip::before {
-  content: "";
+/* Pads on every rectangular chip (static svg, one path per chip): 8×6px at
+   a 14px pitch, gaps cut where a trace's stepped collar meets the rim.
+   Header/social rows sit fully proud of the rim; product rows overlap it by
+   2px — keep both geometries as drawn; unifying them shifts pixels.
+   Mobile tier swaps sets exactly like the circuits svgs do. */
+.chip__pads {
   position: absolute;
-  inset: 0;
+  inset: -6px;
   pointer-events: none;
-  background:
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--chip-accent, var(--studio-blue)) 50%, transparent) 0 2px, transparent 2px 20px)
-      left top / 100% 7px no-repeat,
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--chip-accent, var(--studio-blue)) 50%, transparent) 0 2px, transparent 2px 20px)
-      left bottom / 100% 7px no-repeat,
-    repeating-linear-gradient(180deg, color-mix(in srgb, var(--chip-accent, var(--studio-blue)) 50%, transparent) 0 2px, transparent 2px 20px)
-      left top / 7px 100% no-repeat,
-    repeating-linear-gradient(180deg, color-mix(in srgb, var(--chip-accent, var(--studio-blue)) 50%, transparent) 0 2px, transparent 2px 20px)
-      right top / 7px 100% no-repeat;
+  fill: var(--chip-accent, var(--studio-blue));
+}
+.chip__pads--mobile {
+  display: none;
 }
 
 .chip--header {
@@ -216,9 +208,11 @@ body {
 }
 .chip--writelite {
   --chip-accent: var(--writelite-amber);
+  --chip-on-accent: var(--background-blue);
 }
 .chip--kaku {
   --chip-accent: var(--kaku-blue);
+  --chip-on-accent: var(--ink-grey);
 }
 .chip--titan {
   --chip-accent: var(--titan-purple);
@@ -234,7 +228,7 @@ body {
   color: var(--ink-grey);  /* accents live on the rim; the name stays neutral */
 }
 
-/* Header chip: name centre-left, orientation notch top-left, corner markings */
+/* Header chip: name centre-left, corner markings */
 .chip--header {
   top: 56px;
   left: 58px;
@@ -242,9 +236,7 @@ body {
   height: 132px;
   display: flex;
   align-items: center;
-  background:
-    radial-gradient(circle 5px at 26px 26px, var(--dead-grey) 4px, transparent 4.5px),
-    var(--chip-blue);
+  background: var(--chip-blue);
 }
 
 .chip__name--head {
@@ -268,10 +260,16 @@ body {
   right: 18px;
 }
 
-/* Product chips: name dead centre. Sizes are exact per plan — do not round. */
+/* Product chips: logo → name → copy → CTA, stacked and centred.
+   Sizes are exact per plan — do not round. */
 .chip--product {
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px 32px;
+  text-align: center;
 }
 
 .chip--writelite {
@@ -281,8 +279,9 @@ body {
   height: 420px;
 }
 .chip--writelite .chip__name {
+  font-family: var(--font-mono);
   font-size: 48px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.02em;  /* mixed case — caps tracking would stretch it */
 }
 
 /* Stagger: Kaku's top sits 440px below WriteLite's top — never inline with it */
@@ -294,7 +293,7 @@ body {
 }
 .chip--kaku .chip__name {
   font-size: 48px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.04em;
 }
 
 .chip--titan {
@@ -308,7 +307,60 @@ body {
   letter-spacing: 0.2em;
 }
 
-/* Social chip: the only clickable thing on the board. Its middle sits on the
+/* Product chip internals — one stack every product chip shares: logo, name,
+   copy, CTA. Greys come from the named tokens; rims from --chip-accent. */
+.chip__logo {
+  width: 84px;
+  height: auto;
+}
+
+.chip__tagline {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--label-grey);
+}
+
+.chip__desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted-grey);
+}
+
+/* CTA: the old site's border-and-fill hover, redrawn in board shape — square
+   corners, 1px rim. Hover fills the face with the chip accent and flips the
+   text to that chip's on-accent ink so contrast survives both hues. */
+.chip__cta {
+  padding: 10px 22px;
+  border: 1px solid var(--chip-accent, var(--studio-blue));
+  background: transparent;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  color: var(--ink-grey);
+}
+
+.chip__cta:hover {
+  background: var(--chip-accent, var(--studio-blue));
+  color: var(--chip-on-accent, var(--ink-grey));
+}
+
+.chip__cta:focus-visible {
+  outline: 2px solid var(--ink-grey);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chip__cta {
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+}
+
+/* Social chip: icon links — with the product CTAs, among the board's only
+   clickable things. Its middle sits on the
    Kaku–Titan gap midline: (1060 + 1124) / 2 = 1092 → top = 1092 − 190. */
 .chip--social {
   top: 902px;
@@ -346,10 +398,10 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
-   Funding device. Welded onto the substrate near the
-   bottom edge like the other chips, wired in by the two neck traces rising
-   from the edge pads. The circle is the page's only curve and its only
-   sanctioned border-radius. Static, inert.
+   Funding device. Welded onto the substrate near the bottom edge like the
+   other chips; wired in by the funding necks (left rises from its bottom-edge
+   pad, right comes down from Titan). The circle is the page's only curve and
+   its only sanctioned border-radius. Static, inert.
    --------------------------------------------------------------------------- */
 
 .funding {
@@ -362,7 +414,7 @@ body {
   height: 300px;
   border-radius: 50%;
   background: var(--chip-blue);
-  border: 1.5px solid var(--studio-blue);
+  border: 1.5px solid var(--muted-grey);  /* structure tone — the blue chip marks live on the outer mount ring */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -395,6 +447,35 @@ body {
   color: var(--muted-grey);
 }
 
+/* Mount — the device reads as a chip in its package. The inner ring above is
+   grey structure; THIS outer layer carries the studio-blue chip marks: a ring
+   held 16px out (open board between the two is deliberate) with pin ticks
+   projecting OUTWARD. Dash cadence mirrors the chip-pad rhythm (8-on-14),
+   expressed as conic angles at the tick radius.
+   WARNING: the tick annulus needs CSS masking; a browser without mask
+   support renders the full ticked disc instead of the ring of dashes. */
+.funding::before {
+  content: "";
+  position: absolute;
+  inset: -16px;  /* ring at r=166: bezel edge (150) + 16px of open board */
+  border: 1.5px solid var(--studio-blue);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.funding::after {
+  content: "";
+  position: absolute;
+  inset: -24px;  /* ring + 8px of outward ticks */
+  border-radius: 50%;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    var(--studio-blue) 0deg 0.72deg, transparent 0.72deg 7.2deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 0 166px, #000 166px 174px, transparent 174px);
+  mask: radial-gradient(circle, transparent 0 166px, #000 166px 174px, transparent 174px);
+}
+
 
 /* ===========================================================================
    MOBILE TIER — max-width 1159px. The composition is REARRANGED, not shrunk:
@@ -412,6 +493,12 @@ body {
   .board__circuits--mobile {
     display: block;
   }
+  .chip__pads {
+    display: none;
+  }
+  .chip__pads--mobile {
+    display: block;
+  }
 
   /* Mobile column: fixed 360, centred in the full-bleed substrate */
   .board__column {
@@ -419,15 +506,13 @@ body {
     height: 1140px;
   }
 
-  /* Header chip: 328×79 at (16, 24); notch rescaled to match */
+  /* Header chip: 328×79 at (16, 24) */
   .chip--header {
     top: 24px;
     left: 16px;
     width: 328px;
     height: 79px;
-    background:
-      radial-gradient(circle 3px at 16px 16px, var(--dead-grey) 2.5px, transparent 3px),
-      var(--chip-blue);
+    background: var(--chip-blue);
   }
   .chip__name--head {
     margin-left: 43px;
@@ -477,6 +562,28 @@ body {
     font-size: 29px;
   }
 
+  /* Internals scale with the chips; WriteLite's stack is the tightest fit at
+     252² — check there first when adjusting. */
+  .chip--product {
+    gap: 8px;
+    padding: 14px 16px;
+  }
+  .chip__logo {
+    width: 40px;
+  }
+  .chip__tagline {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .chip__desc {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .chip__cta {
+    padding: 6px 14px;
+    font-size: 10px;
+  }
+
   .chip--social {
     top: 524px;
     left: 41px;
@@ -507,4 +614,16 @@ body {
   .funding__label {
     font-size: 8px;
   }
+
+  /* Mount scales: ring 10px out, ticks 5px long; footprint bottom stays
+     clear of the board rim (1106 < 1128). */
+  .funding::before {
+    inset: -10px;
+  }
+  .funding::after {
+    inset: -15px;
+    -webkit-mask: radial-gradient(circle, transparent 0 100px, #000 100px 105px, transparent 105px);
+    mask: radial-gradient(circle, transparent 0 100px, #000 100px 105px, transparent 105px);
+  }
+
 }

@@ -6,70 +6,56 @@
   <title>Studio NEL</title>
   <meta name="description" content="Studio NEL builds creative tools for artists and thinkers.">
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
-  <!-- Concept stub: the page as one big chip. No JS, no build step. See .pi/plans/nel-chip-layout.plan.md -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Public+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600&family=Public+Sans:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="nel.css">
 </head>
 <body>
   <div class="board">
       <!-- Decorative circuitry, drawn once by hand. Routes sit under the chip faces. -->
       <svg class="board__circuits" viewBox="0 0 1160 2000" width="1160" height="2000" aria-hidden="true" focusable="false">
+        <g class="pin-collars">
+        <path class="trace stub-s8" d="M195 188V194 M895 188V194 M1035 188V194 M153 260V254 M763 700V694 M889 1124V1118 M122 1095H128 M1042 1303H1048 M682 1198H676 M777 1484V1490 M415 1790H409 M745 1790H751 M380 2000V1994"/>
+        <path class="trace stub-s8" d="M478 642H484 M682 760H676 M889 1060V1066 M889 1124V1118"/>
+        <path class="trace stub-s4" d="M195 194V200 M895 194V200 M1035 194V200 M153 254V248 M763 694V688 M889 1118V1112 M122 1095H134 M1042 1303H1054 M682 1198H670 M777 1490V1496 M409 1790H403 M751 1790H757 M380 1994V1988"/>
+        <path class="trace stub-s4" d="M478 642H490 M682 760H670 M889 1066V1072 M889 1118V1112"/>
+      </g>
         <!-- Live routes: header -> WriteLite -> Kaku -> Titan -> social -->
-        <path class="trace trace--blue" d="M200 188 V230 H150 V260"/>
-        <path class="trace trace--blue" d="M900 188 V400 H760 V700"/>
-        <path class="trace trace--kaku" d="M478 640 H650 V760 H682"/>
-        <path class="trace trace--kaku" d="M892 1060 V1124"/>
-        <path class="trace trace--blue" d="M682 1200 H300 V1092 H122"/>
-        <path class="trace trace--blue" d="M1040 188 V220 H1130 V1300 H1042"/>
-        <!-- Decorative stubs with pads at the free ends -->
-        <path class="trace trace--stub" d="M300 820 V900"/>
-        <circle class="pad" cx="300" cy="900" r="4.5"/>
-        <path class="trace trace--stub" d="M90 1300 V1420"/>
-        <circle class="pad" cx="90" cy="1420" r="4.5"/>
-        <path class="trace trace--stub" d="M200 1000 H340"/>
-        <circle class="pad" cx="340" cy="1000" r="4.5"/>
-        <path class="trace trace--stub" d="M420 900 H540"/>
-        <circle class="pad" cx="540" cy="900" r="4.5"/>
-        <path class="trace trace--stub" d="M250 1700 H400"/>
-        <circle class="pad" cx="400" cy="1700" r="4.5"/>
-        <path class="trace trace--stub" d="M500 1850 V1950"/>
-        <circle class="pad" cx="500" cy="1950" r="4.5"/>
-        <!-- Vias -->
-        <circle class="via" cx="480" cy="1150" r="3.5"/>
-        <circle class="via" cx="250" cy="1250" r="3.5"/>
-        <circle class="via" cx="620" cy="1900" r="3.5"/>
-        <circle class="via" cx="940" cy="1860" r="3.5"/>
-        <!-- Funding necks: from the bottom-edge pads up to the welded screen's sides -->
-        <path class="trace trace--blue" d="M380 2000 V1790 H430"/>
-        <path class="trace trace--blue" d="M780 2000 V1790 H730"/>
-        <circle class="pad" cx="380" cy="2000" r="5"/>
-        <circle class="pad" cx="780" cy="2000" r="5"/>
+        <path class="trace" d="M195 188 V230 H153 V260"/>
+        <path class="trace" d="M895 188 V400 H763 V700"/>
+        <path class="trace" d="M478 642 H650 V760 H682"/>
+        <path class="trace" d="M889 1060 V1124"/>
+        <path class="trace" d="M682 1198 H300 V1095 H122"/>
+        <path class="trace" d="M1035 188 V220 H1130 V1303 H1042"/>
+        <!-- Funding necks: left rises from the board's bottom edge; the right
+             runs down from Titan (bottom edge y=1484). Both weld to the outer mount ring
+             through a stepped collar; the left neck tapers again where it
+             meets the board edge. -->
+        <path class="trace" d="M380 2000 V1790 H415"/>
+        <path class="trace" d="M777 1484 V1790 H745"/>
       </svg>
 
       <!-- Mobile wire set: hand-drawn to the rearranged layout below the breakpoint.
            Hidden by CSS until max-width 1159px, when the desktop set above hides. -->
       <svg class="board__circuits board__circuits--mobile" viewBox="0 0 360 1140" width="360" height="1140" aria-hidden="true" focusable="false">
+        <g class="pin-collars">
+        <path class="trace stub-s8" d="M80 103V109 M30 103V109 M120 127V121 M103 500H97 M60 752V758 M240 873V879 M103 800H97 M120 1068V1074 M240 934V928"/>
+        <path class="trace stub-s8" d="M250 379V385 M210 403V397 M211 619V625 M211 657V651"/>
+        <path class="trace stub-s4" d="M80 109V115 M30 109V115 M120 121V115 M103 500H91 M60 758V764 M240 879V885 M103 800H91 M120 1074V1080 M240 928V922"/>
+        <path class="trace stub-s4" d="M250 385V391 M210 397V391 M211 625V631 M211 651V645"/>
+      </g>
         <!-- Live routes: header -> WriteLite -> Kaku -> Titan -> social -->
-        <path class="trace trace--blue" d="M80 103 V115 H120 V127"/>       <!-- header -> WriteLite top -->
-        <path class="trace trace--blue" d="M30 103 V500 H103"/>            <!-- header -> Kaku left, west margin -->
-        <path class="trace trace--kaku" d="M250 379 V391 H210 V403"/>      <!-- WriteLite -> Kaku -->
-        <path class="trace trace--kaku" d="M211 619 V657"/>                <!-- Kaku <-> Titan -->
-        <path class="trace trace--blue" d="M103 800 H60 V752"/>            <!-- Titan -> social, hooks under -->
-        <!-- Decorative stubs with pads at the free ends -->
-        <path class="trace trace--stub" d="M332 500 V580"/>
-        <circle class="pad" cx="332" cy="580" r="4.5"/>
-        <path class="trace trace--stub" d="M40 950 V1020"/>
-        <circle class="pad" cx="40" cy="1020" r="4.5"/>
-        <!-- Vias -->
-        <circle class="via" cx="332" cy="300" r="3.5"/>
-        <circle class="via" cx="60" cy="1060" r="3.5"/>
-        <!-- Funding necks: from the bottom-edge pads up to the bezel sides (centre y=1001) -->
-        <path class="trace trace--blue" d="M120 1140 V1001 H90"/>
-        <path class="trace trace--blue" d="M240 1140 V1001 H270"/>
-        <circle class="pad" cx="120" cy="1140" r="5"/>
-        <circle class="pad" cx="240" cy="1140" r="5"/>
+        <path class="trace" d="M80 103 V115 H120 V127"/>       <!-- header -> WriteLite top -->
+        <path class="trace" d="M30 103 V500 H103"/>            <!-- header -> Kaku left, west margin -->
+        <path class="trace" d="M250 379 V391 H210 V403"/>      <!-- WriteLite -> Kaku -->
+        <path class="trace" d="M211 619 V657"/>                <!-- Kaku <-> Titan -->
+        <path class="trace" d="M103 800 H60 V752"/>            <!-- Titan -> social, hooks under -->
+        <!-- Funding necks: left rises from the board's bottom edge, right mirrors
+             the desktop flip — down from Titan (bottom edge y=873). Both dock
+             on the bezel arc through a stepped collar. -->
+        <path class="trace" d="M120 1140 V1080"/>
+        <path class="trace" d="M240 873 V922"/>
       </svg>
 
       <!-- Board edge: rim line + pin ticks; bottom edge is continuous — funding is welded onto the substrate above it. -->
@@ -81,6 +67,8 @@
 
       <div class="board__column">
       <header class="chip chip--header">
+        <svg class="chip__pads" viewBox="-6 -6 1056 144" width="1056" height="144" aria-hidden="true" focusable="false"><path d="M0 -6h8v6h-8Z M0 132h8v6h-8Z M14 -6h8v6h-8Z M14 132h8v6h-8Z M28 -6h8v6h-8Z M28 132h8v6h-8Z M42 -6h8v6h-8Z M42 132h8v6h-8Z M56 -6h8v6h-8Z M56 132h8v6h-8Z M70 -6h8v6h-8Z M70 132h8v6h-8Z M84 -6h8v6h-8Z M84 132h8v6h-8Z M98 -6h8v6h-8Z M98 132h8v6h-8Z M112 -6h8v6h-8Z M112 132h8v6h-8Z M126 -6h8v6h-8Z M140 -6h8v6h-8Z M154 -6h8v6h-8Z M154 132h8v6h-8Z M168 -6h8v6h-8Z M168 132h8v6h-8Z M182 -6h8v6h-8Z M182 132h8v6h-8Z M196 -6h8v6h-8Z M196 132h8v6h-8Z M210 -6h8v6h-8Z M210 132h8v6h-8Z M224 -6h8v6h-8Z M224 132h8v6h-8Z M238 -6h8v6h-8Z M238 132h8v6h-8Z M252 -6h8v6h-8Z M252 132h8v6h-8Z M266 -6h8v6h-8Z M266 132h8v6h-8Z M280 -6h8v6h-8Z M280 132h8v6h-8Z M294 -6h8v6h-8Z M294 132h8v6h-8Z M308 -6h8v6h-8Z M308 132h8v6h-8Z M322 -6h8v6h-8Z M322 132h8v6h-8Z M336 -6h8v6h-8Z M336 132h8v6h-8Z M350 -6h8v6h-8Z M350 132h8v6h-8Z M364 -6h8v6h-8Z M364 132h8v6h-8Z M378 -6h8v6h-8Z M378 132h8v6h-8Z M392 -6h8v6h-8Z M392 132h8v6h-8Z M406 -6h8v6h-8Z M406 132h8v6h-8Z M420 -6h8v6h-8Z M420 132h8v6h-8Z M434 -6h8v6h-8Z M434 132h8v6h-8Z M448 -6h8v6h-8Z M448 132h8v6h-8Z M462 -6h8v6h-8Z M462 132h8v6h-8Z M476 -6h8v6h-8Z M476 132h8v6h-8Z M490 -6h8v6h-8Z M490 132h8v6h-8Z M504 -6h8v6h-8Z M504 132h8v6h-8Z M518 -6h8v6h-8Z M518 132h8v6h-8Z M532 -6h8v6h-8Z M532 132h8v6h-8Z M546 -6h8v6h-8Z M546 132h8v6h-8Z M560 -6h8v6h-8Z M560 132h8v6h-8Z M574 -6h8v6h-8Z M574 132h8v6h-8Z M588 -6h8v6h-8Z M588 132h8v6h-8Z M602 -6h8v6h-8Z M602 132h8v6h-8Z M616 -6h8v6h-8Z M616 132h8v6h-8Z M630 -6h8v6h-8Z M630 132h8v6h-8Z M644 -6h8v6h-8Z M644 132h8v6h-8Z M658 -6h8v6h-8Z M658 132h8v6h-8Z M672 -6h8v6h-8Z M672 132h8v6h-8Z M686 -6h8v6h-8Z M686 132h8v6h-8Z M700 -6h8v6h-8Z M700 132h8v6h-8Z M714 -6h8v6h-8Z M714 132h8v6h-8Z M728 -6h8v6h-8Z M728 132h8v6h-8Z M742 -6h8v6h-8Z M742 132h8v6h-8Z M756 -6h8v6h-8Z M756 132h8v6h-8Z M770 -6h8v6h-8Z M770 132h8v6h-8Z M784 -6h8v6h-8Z M784 132h8v6h-8Z M798 -6h8v6h-8Z M798 132h8v6h-8Z M812 -6h8v6h-8Z M812 132h8v6h-8Z M826 -6h8v6h-8Z M840 -6h8v6h-8Z M854 -6h8v6h-8Z M854 132h8v6h-8Z M868 -6h8v6h-8Z M868 132h8v6h-8Z M882 -6h8v6h-8Z M882 132h8v6h-8Z M896 -6h8v6h-8Z M896 132h8v6h-8Z M910 -6h8v6h-8Z M910 132h8v6h-8Z M924 -6h8v6h-8Z M924 132h8v6h-8Z M938 -6h8v6h-8Z M938 132h8v6h-8Z M952 -6h8v6h-8Z M952 132h8v6h-8Z M966 -6h8v6h-8Z M980 -6h8v6h-8Z M994 -6h8v6h-8Z M994 132h8v6h-8Z M1008 -6h8v6h-8Z M1008 132h8v6h-8Z M1022 -6h8v6h-8Z M1022 132h8v6h-8Z M1036 -6h8v6h-8Z M1036 132h8v6h-8Z M-6 0h6v8h-6Z M1044 0h6v8h-6Z M-6 14h6v8h-6Z M1044 14h6v8h-6Z M-6 28h6v8h-6Z M1044 28h6v8h-6Z M-6 42h6v8h-6Z M1044 42h6v8h-6Z M-6 56h6v8h-6Z M1044 56h6v8h-6Z M-6 70h6v8h-6Z M1044 70h6v8h-6Z M-6 84h6v8h-6Z M1044 84h6v8h-6Z M-6 98h6v8h-6Z M1044 98h6v8h-6Z M-6 112h6v8h-6Z M1044 112h6v8h-6Z M-6 126h6v6h-6Z M1044 126h6v6h-6Z"/></svg>
+        <svg class="chip__pads chip__pads--mobile" viewBox="-6 -6 340 91" width="340" height="91" aria-hidden="true" focusable="false"><path d="M0 -6h8v6h-8Z M14 -6h8v6h-8Z M28 -6h8v6h-8Z M28 79h8v6h-8Z M42 -6h8v6h-8Z M42 79h8v6h-8Z M56 -6h8v6h-8Z M70 -6h8v6h-8Z M84 -6h8v6h-8Z M84 79h8v6h-8Z M98 -6h8v6h-8Z M98 79h8v6h-8Z M112 -6h8v6h-8Z M112 79h8v6h-8Z M126 -6h8v6h-8Z M126 79h8v6h-8Z M140 -6h8v6h-8Z M140 79h8v6h-8Z M154 -6h8v6h-8Z M154 79h8v6h-8Z M168 -6h8v6h-8Z M168 79h8v6h-8Z M182 -6h8v6h-8Z M182 79h8v6h-8Z M196 -6h8v6h-8Z M196 79h8v6h-8Z M210 -6h8v6h-8Z M210 79h8v6h-8Z M224 -6h8v6h-8Z M224 79h8v6h-8Z M238 -6h8v6h-8Z M238 79h8v6h-8Z M252 -6h8v6h-8Z M252 79h8v6h-8Z M266 -6h8v6h-8Z M266 79h8v6h-8Z M280 -6h8v6h-8Z M280 79h8v6h-8Z M294 -6h8v6h-8Z M294 79h8v6h-8Z M308 -6h8v6h-8Z M308 79h8v6h-8Z M322 -6h6v6h-6Z M322 79h6v6h-6Z M-6 0h6v8h-6Z M328 0h6v8h-6Z M-6 14h6v8h-6Z M328 14h6v8h-6Z M-6 28h6v8h-6Z M328 28h6v8h-6Z M-6 42h6v8h-6Z M328 42h6v8h-6Z M-6 56h6v8h-6Z M328 56h6v8h-6Z M-6 70h6v8h-6Z M328 70h6v8h-6Z"/></svg>
         <h1 class="chip__name chip__name--head">STUDIO NEL</h1>
         <span class="chip__mark chip__mark--top-right">SN-2027</span>
         <span class="chip__mark chip__mark--bottom-right">STUDIO · NEL</span>
@@ -88,18 +76,33 @@
 
       <main>
         <article class="chip chip--product chip--writelite">
-          <h2 class="chip__name">WRITE LITE</h2>
+          <svg class="chip__pads" viewBox="-6 -6 432 432" width="432" height="432" aria-hidden="true" focusable="false"><path d="M0 -6h8v6h-8Z M0 418h8v8h-8Z M14 -6h8v6h-8Z M14 418h8v8h-8Z M28 -6h8v6h-8Z M28 418h8v8h-8Z M42 -6h8v6h-8Z M42 418h8v8h-8Z M56 -6h8v6h-8Z M56 418h8v8h-8Z M70 -6h8v6h-8Z M70 418h8v8h-8Z M84 418h8v8h-8Z M98 418h8v8h-8Z M112 -6h8v6h-8Z M112 418h8v8h-8Z M126 -6h8v6h-8Z M126 418h8v8h-8Z M140 -6h8v6h-8Z M140 418h8v8h-8Z M154 -6h8v6h-8Z M154 418h8v8h-8Z M168 -6h8v6h-8Z M168 418h8v8h-8Z M182 -6h8v6h-8Z M182 418h8v8h-8Z M196 -6h8v6h-8Z M196 418h8v8h-8Z M210 -6h8v6h-8Z M210 418h8v8h-8Z M224 -6h8v6h-8Z M224 418h8v8h-8Z M238 -6h8v6h-8Z M238 418h8v8h-8Z M252 -6h8v6h-8Z M252 418h8v8h-8Z M266 -6h8v6h-8Z M266 418h8v8h-8Z M280 -6h8v6h-8Z M280 418h8v8h-8Z M294 -6h8v6h-8Z M294 418h8v8h-8Z M308 -6h8v6h-8Z M308 418h8v8h-8Z M322 -6h8v6h-8Z M322 418h8v8h-8Z M336 -6h8v6h-8Z M336 418h8v8h-8Z M350 -6h8v6h-8Z M350 418h8v8h-8Z M364 -6h8v6h-8Z M364 418h8v8h-8Z M378 -6h8v6h-8Z M378 418h8v8h-8Z M392 -6h8v6h-8Z M392 418h8v8h-8Z M406 -6h8v6h-8Z M406 418h8v8h-8Z M-6 0h6v8h-6Z M418 0h8v8h-8Z M-6 14h6v8h-6Z M418 14h8v8h-8Z M-6 28h6v8h-6Z M418 28h8v8h-8Z M-6 42h6v8h-6Z M418 42h8v8h-8Z M-6 56h6v8h-6Z M418 56h8v8h-8Z M-6 70h6v8h-6Z M418 70h8v8h-8Z M-6 84h6v8h-6Z M418 84h8v8h-8Z M-6 98h6v8h-6Z M418 98h8v8h-8Z M-6 112h6v8h-6Z M418 112h8v8h-8Z M-6 126h6v8h-6Z M418 126h8v8h-8Z M-6 140h6v8h-6Z M418 140h8v8h-8Z M-6 154h6v8h-6Z M418 154h8v8h-8Z M-6 168h6v8h-6Z M418 168h8v8h-8Z M-6 182h6v8h-6Z M418 182h8v8h-8Z M-6 196h6v8h-6Z M418 196h8v8h-8Z M-6 210h6v8h-6Z M418 210h8v8h-8Z M-6 224h6v8h-6Z M418 224h8v8h-8Z M-6 238h6v8h-6Z M418 238h8v8h-8Z M-6 252h6v8h-6Z M418 252h8v8h-8Z M-6 266h6v8h-6Z M418 266h8v8h-8Z M-6 280h6v8h-6Z M418 280h8v8h-8Z M-6 294h6v8h-6Z M418 294h8v8h-8Z M-6 308h6v8h-6Z M418 308h8v8h-8Z M-6 322h6v8h-6Z M418 322h8v8h-8Z M-6 336h6v8h-6Z M418 336h8v8h-8Z M-6 350h6v8h-6Z M418 350h8v8h-8Z M-6 364h6v8h-6Z M418 364h8v8h-8Z M-6 378h6v8h-6Z M-6 392h6v8h-6Z M418 392h8v8h-8Z M-6 406h6v8h-6Z M418 406h8v8h-8Z"/></svg>
+          <svg class="chip__pads chip__pads--mobile" viewBox="-6 -6 264 264" width="264" height="264" aria-hidden="true" focusable="false"><path d="M0 -6h8v6h-8Z M0 250h8v8h-8Z M14 -6h8v6h-8Z M14 250h8v8h-8Z M28 -6h8v6h-8Z M28 250h8v8h-8Z M42 -6h8v6h-8Z M42 250h8v8h-8Z M56 250h8v8h-8Z M70 250h8v8h-8Z M84 -6h8v6h-8Z M84 250h8v8h-8Z M98 -6h8v6h-8Z M98 250h8v8h-8Z M112 -6h8v6h-8Z M112 250h8v8h-8Z M126 -6h8v6h-8Z M126 250h8v8h-8Z M140 -6h8v6h-8Z M140 250h8v8h-8Z M154 -6h8v6h-8Z M154 250h8v8h-8Z M168 -6h8v6h-8Z M168 250h8v8h-8Z M182 -6h8v6h-8Z M196 -6h8v6h-8Z M210 -6h8v6h-8Z M210 250h8v8h-8Z M224 -6h8v6h-8Z M224 250h8v8h-8Z M238 -6h8v6h-8Z M238 250h8v8h-8Z M-6 0h6v8h-6Z M250 0h8v8h-8Z M-6 14h6v8h-6Z M250 14h8v8h-8Z M-6 28h6v8h-6Z M250 28h8v8h-8Z M-6 42h6v8h-6Z M250 42h8v8h-8Z M-6 56h6v8h-6Z M250 56h8v8h-8Z M-6 70h6v8h-6Z M250 70h8v8h-8Z M-6 84h6v8h-6Z M250 84h8v8h-8Z M-6 98h6v8h-6Z M250 98h8v8h-8Z M-6 112h6v8h-6Z M250 112h8v8h-8Z M-6 126h6v8h-6Z M250 126h8v8h-8Z M-6 140h6v8h-6Z M250 140h8v8h-8Z M-6 154h6v8h-6Z M250 154h8v8h-8Z M-6 168h6v8h-6Z M250 168h8v8h-8Z M-6 182h6v8h-6Z M250 182h8v8h-8Z M-6 196h6v8h-6Z M250 196h8v8h-8Z M-6 210h6v8h-6Z M250 210h8v8h-8Z M-6 224h6v8h-6Z M250 224h8v8h-8Z M-6 238h6v8h-6Z M250 238h8v8h-8Z"/></svg>
+          <img class="chip__logo" src="icons/wl_logo.svg" alt="WriteLite logo">
+          <h2 class="chip__name">WriteLite</h2>
+          <p class="chip__tagline">A writing app engineered for speed, focus and flow.</p>
+          <p class="chip__desc">Most writing software clutters the UI, starts too slowly, or insists on keeping your files in a format it controls. WriteLite will not.</p>
+          <a class="chip__cta" href="https://writelite.net" target="_blank" rel="noopener noreferrer">Visit writelite.net</a>
         </article>
 
         <article class="chip chip--product chip--kaku">
-          <h2 class="chip__name">KAKU</h2>
+          <svg class="chip__pads" viewBox="-6 -6 372 372" width="372" height="372" aria-hidden="true" focusable="false"><path d="M0 -6h8v6h-8Z M0 358h8v8h-8Z M14 -6h8v6h-8Z M14 358h8v8h-8Z M28 -6h8v6h-8Z M28 358h8v8h-8Z M42 -6h8v6h-8Z M42 358h8v8h-8Z M56 -6h8v6h-8Z M56 358h8v8h-8Z M70 358h8v8h-8Z M84 358h8v8h-8Z M98 -6h8v6h-8Z M98 358h8v8h-8Z M112 -6h8v6h-8Z M112 358h8v8h-8Z M126 -6h8v6h-8Z M126 358h8v8h-8Z M140 -6h8v6h-8Z M140 358h8v8h-8Z M154 -6h8v6h-8Z M154 358h8v8h-8Z M168 -6h8v6h-8Z M168 358h8v8h-8Z M182 -6h8v6h-8Z M182 358h8v8h-8Z M196 -6h8v6h-8Z M210 -6h8v6h-8Z M224 -6h8v6h-8Z M224 358h8v8h-8Z M238 -6h8v6h-8Z M238 358h8v8h-8Z M252 -6h8v6h-8Z M252 358h8v8h-8Z M266 -6h8v6h-8Z M266 358h8v8h-8Z M280 -6h8v6h-8Z M280 358h8v8h-8Z M294 -6h8v6h-8Z M294 358h8v8h-8Z M308 -6h8v6h-8Z M308 358h8v8h-8Z M322 -6h8v6h-8Z M322 358h8v8h-8Z M336 -6h8v6h-8Z M336 358h8v8h-8Z M350 -6h8v6h-8Z M350 358h8v8h-8Z M-6 0h6v8h-6Z M358 0h8v8h-8Z M-6 14h6v8h-6Z M358 14h8v8h-8Z M-6 28h6v8h-6Z M358 28h8v8h-8Z M-6 42h6v8h-6Z M358 42h8v8h-8Z M358 56h8v8h-8Z M-6 70h6v8h-6Z M358 70h8v8h-8Z M-6 84h6v8h-6Z M358 84h8v8h-8Z M-6 98h6v8h-6Z M358 98h8v8h-8Z M-6 112h6v8h-6Z M358 112h8v8h-8Z M-6 126h6v8h-6Z M358 126h8v8h-8Z M-6 140h6v8h-6Z M358 140h8v8h-8Z M-6 154h6v8h-6Z M358 154h8v8h-8Z M-6 168h6v8h-6Z M358 168h8v8h-8Z M-6 182h6v8h-6Z M358 182h8v8h-8Z M-6 196h6v8h-6Z M358 196h8v8h-8Z M-6 210h6v8h-6Z M358 210h8v8h-8Z M-6 224h6v8h-6Z M358 224h8v8h-8Z M-6 238h6v8h-6Z M358 238h8v8h-8Z M-6 252h6v8h-6Z M358 252h8v8h-8Z M-6 266h6v8h-6Z M358 266h8v8h-8Z M-6 280h6v8h-6Z M358 280h8v8h-8Z M-6 294h6v8h-6Z M358 294h8v8h-8Z M-6 308h6v8h-6Z M358 308h8v8h-8Z M-6 322h6v8h-6Z M358 322h8v8h-8Z M-6 336h6v8h-6Z M358 336h8v8h-8Z M-6 350h6v8h-6Z M358 350h8v8h-8Z"/></svg>
+          <svg class="chip__pads chip__pads--mobile" viewBox="-6 -6 228 228" width="228" height="228" aria-hidden="true" focusable="false"><path d="M0 -6h8v6h-8Z M0 214h8v8h-8Z M14 -6h8v6h-8Z M14 214h8v8h-8Z M28 -6h8v6h-8Z M28 214h8v8h-8Z M42 -6h8v6h-8Z M42 214h8v8h-8Z M56 -6h8v6h-8Z M56 214h8v8h-8Z M70 -6h8v6h-8Z M70 214h8v8h-8Z M84 -6h8v6h-8Z M84 214h8v8h-8Z M126 -6h8v6h-8Z M126 214h8v8h-8Z M140 -6h8v6h-8Z M140 214h8v8h-8Z M154 -6h8v6h-8Z M154 214h8v8h-8Z M168 -6h8v6h-8Z M168 214h8v8h-8Z M182 -6h8v6h-8Z M182 214h8v8h-8Z M196 -6h8v6h-8Z M196 214h8v8h-8Z M-6 0h6v8h-6Z M214 0h8v8h-8Z M-6 14h6v8h-6Z M214 14h8v8h-8Z M-6 28h6v8h-6Z M214 28h8v8h-8Z M-6 42h6v8h-6Z M214 42h8v8h-8Z M-6 56h6v8h-6Z M214 56h8v8h-8Z M-6 70h6v8h-6Z M214 70h8v8h-8Z M214 84h8v8h-8Z M214 98h8v8h-8Z M-6 112h6v8h-6Z M214 112h8v8h-8Z M-6 126h6v8h-6Z M214 126h8v8h-8Z M-6 140h6v8h-6Z M214 140h8v8h-8Z M-6 154h6v8h-6Z M214 154h8v8h-8Z M-6 168h6v8h-6Z M214 168h8v8h-8Z M-6 182h6v8h-6Z M214 182h8v8h-8Z M-6 196h6v8h-6Z M214 196h8v8h-8Z"/></svg>
+          <img class="chip__logo" src="icons/kaku_logo.svg" alt="Kaku logo">
+          <h2 class="chip__name">Kaku</h2>
+          <p class="chip__desc">| &#712;ka.k&#623; | · verb · Japanese: &ldquo;to draw&rdquo;</p>
+          <a class="chip__cta" href="https://nel.studio">Visit nel.studio</a>
         </article>
 
         <article class="chip chip--product chip--titan">
+          <svg class="chip__pads" viewBox="-6 -6 372 372" width="372" height="372" aria-hidden="true" focusable="false"><path d="M0 -6h8v6h-8Z M0 358h8v8h-8Z M14 -6h8v6h-8Z M14 358h8v8h-8Z M28 -6h8v6h-8Z M28 358h8v8h-8Z M42 -6h8v6h-8Z M42 358h8v8h-8Z M56 -6h8v6h-8Z M56 358h8v8h-8Z M70 -6h8v6h-8Z M70 358h8v8h-8Z M84 -6h8v6h-8Z M98 -6h8v6h-8Z M112 -6h8v6h-8Z M112 358h8v8h-8Z M126 -6h8v6h-8Z M126 358h8v8h-8Z M140 -6h8v6h-8Z M140 358h8v8h-8Z M154 -6h8v6h-8Z M154 358h8v8h-8Z M168 -6h8v6h-8Z M168 358h8v8h-8Z M182 -6h8v6h-8Z M182 358h8v8h-8Z M196 358h8v8h-8Z M210 358h8v8h-8Z M224 -6h8v6h-8Z M224 358h8v8h-8Z M238 -6h8v6h-8Z M238 358h8v8h-8Z M252 -6h8v6h-8Z M252 358h8v8h-8Z M266 -6h8v6h-8Z M266 358h8v8h-8Z M280 -6h8v6h-8Z M280 358h8v8h-8Z M294 -6h8v6h-8Z M294 358h8v8h-8Z M308 -6h8v6h-8Z M308 358h8v8h-8Z M322 -6h8v6h-8Z M322 358h8v8h-8Z M336 -6h8v6h-8Z M336 358h8v8h-8Z M350 -6h8v6h-8Z M350 358h8v8h-8Z M-6 0h6v8h-6Z M358 0h8v8h-8Z M-6 14h6v8h-6Z M358 14h8v8h-8Z M-6 28h6v8h-6Z M358 28h8v8h-8Z M-6 42h6v8h-6Z M358 42h8v8h-8Z M-6 56h6v8h-6Z M358 56h8v8h-8Z M358 70h8v8h-8Z M-6 84h6v8h-6Z M358 84h8v8h-8Z M-6 98h6v8h-6Z M358 98h8v8h-8Z M-6 112h6v8h-6Z M358 112h8v8h-8Z M-6 126h6v8h-6Z M358 126h8v8h-8Z M-6 140h6v8h-6Z M358 140h8v8h-8Z M-6 154h6v8h-6Z M358 154h8v8h-8Z M-6 168h6v8h-6Z M-6 182h6v8h-6Z M-6 196h6v8h-6Z M358 196h8v8h-8Z M-6 210h6v8h-6Z M358 210h8v8h-8Z M-6 224h6v8h-6Z M358 224h8v8h-8Z M-6 238h6v8h-6Z M358 238h8v8h-8Z M-6 252h6v8h-6Z M358 252h8v8h-8Z M-6 266h6v8h-6Z M358 266h8v8h-8Z M-6 280h6v8h-6Z M358 280h8v8h-8Z M-6 294h6v8h-6Z M358 294h8v8h-8Z M-6 308h6v8h-6Z M358 308h8v8h-8Z M-6 322h6v8h-6Z M358 322h8v8h-8Z M-6 336h6v8h-6Z M358 336h8v8h-8Z M-6 350h6v8h-6Z M358 350h8v8h-8Z"/></svg>
+          <svg class="chip__pads chip__pads--mobile" viewBox="-6 -6 228 228" width="228" height="228" aria-hidden="true" focusable="false"><path d="M0 -6h8v6h-8Z M0 214h8v8h-8Z M14 -6h8v6h-8Z M14 214h8v8h-8Z M28 -6h8v6h-8Z M28 214h8v8h-8Z M42 -6h8v6h-8Z M42 214h8v8h-8Z M56 -6h8v6h-8Z M56 214h8v8h-8Z M70 -6h8v6h-8Z M70 214h8v8h-8Z M84 -6h8v6h-8Z M84 214h8v8h-8Z M98 214h8v8h-8Z M112 214h8v8h-8Z M126 -6h8v6h-8Z M140 -6h8v6h-8Z M154 -6h8v6h-8Z M154 214h8v8h-8Z M168 -6h8v6h-8Z M168 214h8v8h-8Z M182 -6h8v6h-8Z M182 214h8v8h-8Z M196 -6h8v6h-8Z M196 214h8v8h-8Z M-6 0h6v8h-6Z M214 0h8v8h-8Z M-6 14h6v8h-6Z M214 14h8v8h-8Z M-6 28h6v8h-6Z M214 28h8v8h-8Z M-6 42h6v8h-6Z M214 42h8v8h-8Z M-6 56h6v8h-6Z M214 56h8v8h-8Z M-6 70h6v8h-6Z M214 70h8v8h-8Z M-6 84h6v8h-6Z M214 84h8v8h-8Z M-6 98h6v8h-6Z M214 98h8v8h-8Z M-6 112h6v8h-6Z M214 112h8v8h-8Z M-6 126h6v8h-6Z M214 126h8v8h-8Z M214 140h8v8h-8Z M-6 154h6v8h-6Z M214 154h8v8h-8Z M-6 168h6v8h-6Z M214 168h8v8h-8Z M-6 182h6v8h-6Z M214 182h8v8h-8Z M-6 196h6v8h-6Z M214 196h8v8h-8Z"/></svg>
           <h2 class="chip__name">TITAN</h2>
         </article>
 
         <nav class="chip chip--social" aria-label="Studio NEL on social media">
+          <svg class="chip__pads" viewBox="-6 -6 76 392" width="76" height="392" aria-hidden="true" focusable="false"><path d="M0 -6h8v6h-8Z M0 380h8v6h-8Z M14 -6h8v6h-8Z M14 380h8v6h-8Z M28 -6h8v6h-8Z M28 380h8v6h-8Z M42 -6h8v6h-8Z M42 380h8v6h-8Z M56 -6h8v6h-8Z M56 380h8v6h-8Z M-6 0h6v8h-6Z M64 0h6v8h-6Z M-6 14h6v8h-6Z M64 14h6v8h-6Z M-6 28h6v8h-6Z M64 28h6v8h-6Z M-6 42h6v8h-6Z M64 42h6v8h-6Z M-6 56h6v8h-6Z M64 56h6v8h-6Z M-6 70h6v8h-6Z M64 70h6v8h-6Z M-6 84h6v8h-6Z M64 84h6v8h-6Z M-6 98h6v8h-6Z M64 98h6v8h-6Z M-6 112h6v8h-6Z M64 112h6v8h-6Z M-6 126h6v8h-6Z M64 126h6v8h-6Z M-6 140h6v8h-6Z M64 140h6v8h-6Z M-6 154h6v8h-6Z M64 154h6v8h-6Z M-6 168h6v8h-6Z M64 168h6v8h-6Z M-6 182h6v8h-6Z M-6 196h6v8h-6Z M-6 210h6v8h-6Z M64 210h6v8h-6Z M-6 224h6v8h-6Z M64 224h6v8h-6Z M-6 238h6v8h-6Z M64 238h6v8h-6Z M-6 252h6v8h-6Z M64 252h6v8h-6Z M-6 266h6v8h-6Z M64 266h6v8h-6Z M-6 280h6v8h-6Z M64 280h6v8h-6Z M-6 294h6v8h-6Z M64 294h6v8h-6Z M-6 308h6v8h-6Z M64 308h6v8h-6Z M-6 322h6v8h-6Z M64 322h6v8h-6Z M-6 336h6v8h-6Z M64 336h6v8h-6Z M-6 350h6v8h-6Z M64 350h6v8h-6Z M-6 364h6v8h-6Z M64 364h6v8h-6Z M-6 378h6v2h-6Z M64 378h6v2h-6Z"/></svg>
+          <svg class="chip__pads chip__pads--mobile" viewBox="-6 -6 50 240" width="50" height="240" aria-hidden="true" focusable="false"><path d="M0 -6h8v6h-8Z M0 228h8v6h-8Z M14 -6h8v6h-8Z M28 -6h8v6h-8Z M-6 0h6v8h-6Z M38 0h6v8h-6Z M-6 14h6v8h-6Z M38 14h6v8h-6Z M-6 28h6v8h-6Z M38 28h6v8h-6Z M-6 42h6v8h-6Z M38 42h6v8h-6Z M-6 56h6v8h-6Z M38 56h6v8h-6Z M-6 70h6v8h-6Z M38 70h6v8h-6Z M-6 84h6v8h-6Z M38 84h6v8h-6Z M-6 98h6v8h-6Z M38 98h6v8h-6Z M-6 112h6v8h-6Z M38 112h6v8h-6Z M-6 126h6v8h-6Z M38 126h6v8h-6Z M-6 140h6v8h-6Z M38 140h6v8h-6Z M-6 154h6v8h-6Z M38 154h6v8h-6Z M-6 168h6v8h-6Z M38 168h6v8h-6Z M-6 182h6v8h-6Z M38 182h6v8h-6Z M-6 196h6v8h-6Z M38 196h6v8h-6Z M-6 210h6v8h-6Z M38 210h6v8h-6Z M-6 224h6v4h-6Z M38 224h6v4h-6Z"/></svg>
           <a href="https://www.instagram.com/studio_nel_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
             <svg class="social__icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" focusable="false"><path d="M11.999 7.377a4.623 4.623 0 1 0 0 9.248a4.623 4.623 0 0 0 0-9.248zm0 7.627a3.004 3.004 0 1 1 0-6.008a3.004 3.004 0 0 1 0 6.008z" fill="currentColor"/>
   <circle cx="16.806" cy="7.207" r="1.078" fill="currentColor"/>
