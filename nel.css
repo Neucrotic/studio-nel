@@ -240,19 +240,29 @@ body {
   box-shadow: inset 0 0 0 1px var(--hairline);
 }
 
-/* Pads on every rectangular chip (static svg, one path per chip): 8×6px at
-   a 14px pitch, gaps cut where a trace's stepped collar meets the rim.
-   Header/social rows sit fully proud of the rim; product rows overlap it by
-   2px — keep both geometries as drawn; unifying them shifts pixels.
+/* Pads on every rectangular chip (static svg, one path per chip): at a 14px
+   pitch, gaps cut where a trace's stepped collar meets the rim.
+   Within each chip all four sides project equally, but the families differ:
+   header/social pads are 6px with a 0.5px hairline gap to the rim; product
+   pads are 8px overlapping it 0.5px. Border-box sizing puts the rim 1.5px
+   proud of the drawn face, so top/left rows are drawn further out (-8..-2 /
+   -9..-1) than bottom/right rows. Keep the idioms separate; unifying them
+   shifts pixels.
    Mobile tier swaps sets exactly like the circuits svgs do. */
 .chip__pads {
   position: absolute;
-  inset: -6px;
+  inset: -8px;
   pointer-events: none;
   fill: var(--chip-accent, var(--studio-blue));
 }
 .chip__pads--mobile {
   display: none;
+}
+
+/* The svg origin must track the viewBox min or the whole pad set shifts;
+   product svgs are drawn at -9, header/social at -8 (the base inset). */
+.chip--product .chip__pads {
+  inset: -9px;
 }
 
 .chip--header {
